@@ -26,7 +26,7 @@ const PLATFORMS = [
     handlePattern: /^\/([A-Za-z0-9._]+)\/?$/,
     automation: 'research',
     automationNote:
-      'Possible future route: Instagram Graph API “Business Discovery” (requires your own Instagram Professional account linked to a Meta app; can only read public posts of Business/Creator accounts). Not implemented.',
+      'Possible future route: the official Instagram API — “Business Discovery” (public posts of Business/Creator accounts) and hashtag search (needs Meta App Review). Requires your own Instagram Professional account and a Meta app. Not implemented.',
   },
   {
     key: 'facebook',
@@ -35,7 +35,7 @@ const PLATFORMS = [
     idPatterns: [/\/marketplace\/item\/(\d+)/, /\/groups\/[^/]+\/(?:posts|permalink)\/(\d+)/, /\/posts\/([A-Za-z0-9]+)/],
     handlePattern: /^\/([A-Za-z0-9.]+)\/?$/,
     automation: 'unsupported',
-    automationNote: 'Meta offers no public API for Marketplace or Group listings. Manual entry only.',
+    automationNote: 'Meta offers no public API for browsing Marketplace listings, and the Groups API was shut down in 2024. Manual entry only.',
   },
   {
     key: 'carousell',
@@ -53,7 +53,7 @@ const PLATFORMS = [
     idPatterns: [/\/post\/([A-Za-z0-9_-]+)/],
     handlePattern: /^\/@([A-Za-z0-9._]+)\/?$/,
     automation: 'research',
-    automationNote: 'Threads API exists for your own account; reading other sellers’ posts is not generally available. Not implemented.',
+    automationNote: 'Possible future route: the official Threads API has keyword search and public-profile lookup, but reading other people’s posts needs Meta App Review approval. Not implemented.',
   },
   {
     key: 'tiktok',
@@ -98,7 +98,7 @@ const PLATFORMS = [
     idPatterns: [/\/auction\/([a-z]?\d+)/i],
     handlePattern: null,
     automation: 'unsupported',
-    automationNote: 'Public developer API was discontinued. Manual entry only.',
+    automationNote: 'Yahoo! JAPAN discontinued its public auction web API (2018–2020). Manual entry only.',
   },
   {
     key: 'vinted',

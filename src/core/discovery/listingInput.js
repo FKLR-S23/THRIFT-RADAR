@@ -7,7 +7,8 @@ const { parseUrl, detectPlatform, canonicalizeUrl, extractSourceId } = require('
 const AVAILABILITY = ['available', 'reserved', 'sold', 'removed', 'unknown'];
 const ORIGINS = ['manual', 'sample', 'collected', 'imported'];
 
-const PM_PRICE_RE = /\b(pm|dm|message)\b[^.\n]{0,20}\b(price|for price|sent)\b|\bprice\b[^.\n]{0,10}\b(pm|dm)\b|\bpm\s*(sent|for)\b/i;
+const PM_PRICE_RE =
+  /\b(pm|dm|message)\b[^.\n]{0,20}\b(price|for price|sent)\b|\bprice\b[^.\n]{0,10}\b(pm|dm)\b|\bpm\s*(sent|for)\b|\bpm\s+is\s+the\s+key\b|\bpmik\b/i;
 
 /**
  * Validates and normalises a listing from any source (manual form, sample

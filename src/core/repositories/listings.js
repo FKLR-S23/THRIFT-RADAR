@@ -292,12 +292,12 @@ function createListingsRepo(db) {
     return db
       .prepare(`SELECT
         COUNT(*) AS total,
-        SUM(saved) AS saved,
-        SUM(CASE WHEN bucket = 'match' AND user_state = 'active' THEN 1 ELSE 0 END) AS matches,
-        SUM(CASE WHEN bucket = 'explore' AND user_state = 'active' THEN 1 ELSE 0 END) AS explore,
-        SUM(CASE WHEN origin = 'sample' THEN 1 ELSE 0 END) AS sample,
-        SUM(CASE WHEN origin = 'manual' THEN 1 ELSE 0 END) AS manual,
-        SUM(CASE WHEN origin = 'collected' THEN 1 ELSE 0 END) AS collected
+        COALESCE(SUM(saved), 0) AS saved,
+        COALESCE(SUM(CASE WHEN bucket = 'match' AND user_state = 'active' THEN 1 ELSE 0 END), 0) AS matches,
+        COALESCE(SUM(CASE WHEN bucket = 'explore' AND user_state = 'active' THEN 1 ELSE 0 END), 0) AS explore,
+        COALESCE(SUM(CASE WHEN origin = 'sample' THEN 1 ELSE 0 END), 0) AS sample,
+        COALESCE(SUM(CASE WHEN origin = 'manual' THEN 1 ELSE 0 END), 0) AS manual,
+        COALESCE(SUM(CASE WHEN origin = 'collected' THEN 1 ELSE 0 END), 0) AS collected
       FROM listings`)
       .get();
   }

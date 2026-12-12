@@ -5,7 +5,7 @@
  * menus and timers. All application logic lives in src/core.
  */
 
-const { app, BrowserWindow, protocol, net, nativeImage, Notification, Menu, shell } = require('electron');
+const { app, BrowserWindow, protocol, net, nativeImage, Notification, Menu, shell, session } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -167,7 +167,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      spellcheck: true,
+      spellcheck: false, // Electron would download Hunspell dictionaries from Google; see docs/DECISIONS.md
     },
   });
   mainWindow.once('ready-to-show', () => mainWindow.show());
@@ -187,6 +187,8 @@ function createWindow() {
 
 async function start() {
   if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? APP_ID : process.execPath);
+  // Local-first: the spellchecker would download dictionaries from Google's CDN (docs/DECISIONS.md, B5).
+  session.defaultSession.setSpellCheckerEnabled(false);
   const dataDir = app.getPath('userData');
   fs.mkdirSync(dataDir, { recursive: true });
   logFile = path.join(dataDir, 'thrift-radar.log');

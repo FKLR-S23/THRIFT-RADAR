@@ -52,6 +52,11 @@ test('listing input validation', () => {
   assert.equal(r.title, 'CDG coat');
   assert.equal(r.price_note, 'PM for price');
   assert.equal(r.currency, 'PHP');
+  for (const caption of ['PM is the key', 'pmik po', 'Price? DM me', 'price via PM']) {
+    assert.equal(normalizeListingInput({ title: 'Kapital jacket', description: caption }).price_note, 'PM for price', caption);
+  }
+  assert.equal(normalizeListingInput({ title: 'Kapital jacket', description: 'pm me for measurements', price_amount: 900 }).price_note, '');
+  assert.equal(normalizeListingInput({ title: 'Kapital jacket', description: 'shipped by 5pm' }).price_note, '');
   assert.equal(normalizeListingInput({ title: 'x', price_amount: '12,500' }).price_amount, 12500);
   assert.throws(() => normalizeListingInput({}), /at least a title/);
   assert.throws(() => normalizeListingInput({ title: 'x', price_amount: 'abc' }), /number/);

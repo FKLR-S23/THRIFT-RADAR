@@ -13,6 +13,8 @@ test('first run seeds the default profiles exactly once', () => {
   try {
     const profiles = t.core.profiles.list();
     assert.deepEqual(profiles.map((p) => [p.name, p.enabled]), [['Japanese Archive', true], ['Avant-garde / Dark', false]]);
+    const counts = t.core.listings.counts();
+    for (const [key, value] of Object.entries(counts)) assert.equal(value, 0, `empty database count "${key}" is 0`);
     for (const p of profiles) t.core.profiles.remove(p.id);
     t.core.close();
     const again = createCore({ dataDir: t.dataDir });
