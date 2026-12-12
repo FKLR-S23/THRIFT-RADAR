@@ -53,7 +53,7 @@ function normalizeListingInput(input, { defaultCurrency = 'PHP', partial = false
     out.price_amount = optNumber(input.price_amount, { min: 0, max: 1e9, label: 'Price' });
   }
   if (!partial || has('currency')) {
-    const cur = str(input.currency, 3).toUpperCase() || defaultCurrency;
+    const cur = str(input.currency, 10).toUpperCase() || defaultCurrency;
     if (!/^[A-Z]{3}$/.test(cur)) throw new ValidationError('Currency must be a 3-letter code such as PHP, JPY or USD');
     out.currency = cur;
   }
