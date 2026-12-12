@@ -1,0 +1,44 @@
+/* Design tokens — minimalist dark, charcoal/black, muted greys, one restrained accent. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0d0d0e;
+  --bg-2: #111113;
+  --surface: #161618;
+  --surface-2: #1b1b1e;
+  --surface-3: #222226;
+  --border: #252529;
+  --border-strong: #33333a;
+
+  --text: #dcdbd7;
+  --text-2: #a9a8a3;
+  --muted: #7a7a80;
+  --faint: #4f4f55;
+
+  --accent: #c3a978;          /* muted brass */
+  --accent-strong: #d8c194;
+  --accent-dim: rgba(195, 169, 120, 0.13);
+  --danger: #b75a4e;
+  --danger-dim: rgba(183, 90, 78, 0.14);
+  --ok: #86a07d;
+  --ok-dim: rgba(134, 160, 125, 0.14);
+  --warn: #c49a52;
+  --warn-dim: rgba(196, 154, 82, 0.14);
+  --info: #8193a8;
+  --info-dim: rgba(129, 147, 168, 0.14);
+
+  --level-high: var(--accent);
+  --level-medium: #9c9a94;
+  --level-low: #5d5d63;
+
+  --radius-s: 4px;
+  --radius: 6px;
+  --radius-l: 10px;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --mono: "Cascadia Mono", "Consolas", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --sidebar-w: 236px;
+  --gap: 18px;
+}

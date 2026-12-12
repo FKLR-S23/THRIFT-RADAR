@@ -1,0 +1,27 @@
+{
+  "name": "thrift-radar",
+  "productName": "Thrift Radar",
+  "version": "0.1.0",
+  "description": "Personal, local-first desktop app for discovering and organising secondhand clothing listings.",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node scripts/run-tests.js unit",
+    "test:e2e": "node scripts/run-tests.js e2e",
+    "test:all": "node scripts/run-tests.js all",
+    "dist": "electron-builder --win nsis",
+    "dist:dir": "electron-builder --win dir"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
