@@ -1,0 +1,101 @@
+# Builds the Thrift Radar Windows installer on GitHub's Windows machines and
+# offers it as a downloadable artifact. Nothing is published or released.
+#
+# Download: GitHub repository -> Actions tab -> "Build Windows installer" ->
+# latest green run -> "Artifacts" section -> Thrift-Radar-Windows-Installer.
+name: Build Windows installer
+
+on:
+  workflow_dispatch: # "Run workflow" button in the Actions tab
+  push:
+    branches:
+      - claude/magical-fermi-qw1oos
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      # The installer is intentionally unsigned (see docs/DECISIONS.md, B6);
+      # stop electron-builder from looking for a signing certificate.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (npm ci)
+        run: npm ci
+
+      - name: Unit and integration tests (on Windows)
+        run: npm test
+
+      - name: Build the NSIS installer (npm run dist)
+        run: npm run dist
+
+      - name: Check the installer was produced
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist -Filter '*Setup*.exe' | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem dist; throw 'No installer .exe found in dist\' }
+          "Installer: $($exe.Name) ($([math]::Round($exe.Length / 1MB, 1)) MB)"
+          "INSTALLER_PATH=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Install it silently and start the installed app
+        shell: pwsh
+        run: |
+          # Per-user silent install, exactly what a user gets by double-clicking.
+          $p = Start-Process -FilePath $env:INSTALLER_PATH -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exited with code $($p.ExitCode)" }
+
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Thrift Radar.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $app) { throw 'Installed Thrift Radar.exe not found' }
+          "Installed to: $($app.DirectoryName)"
+          $sqliteBinary = Join-Path $app.DirectoryName 'resources\app.asar.unpacked\node_modules\better-sqlite3\prebuilds\win32-x64.node'
+          if (-not (Test-Path $sqliteBinary)) { throw "SQLite binary missing: $sqliteBinary" }
+
+          # Launch the installed app with a throw-away data folder and wait for
+          # it to create its database (proves Electron + SQLite start on Windows).
+          $data = Join-Path $env:RUNNER_TEMP 'thrift-radar-smoke'
+          $db = Join-Path $data 'thrift-radar.sqlite'
+          # The app allows one instance; make sure the installer didn't leave one running.
+          Get-Process -Name 'Thrift Radar' -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep -Seconds 2
+          $proc = Start-Process -FilePath $app.FullName -ArgumentList "--data-dir=$data" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 1
+            if ((Test-Path $db) -and (Test-Path (Join-Path $data 'thrift-radar.log'))) { $ok = $true; break }
+            if ($proc.HasExited) { break }
+          }
+          Start-Sleep -Seconds 3
+          $log = Join-Path $data 'thrift-radar.log'
+          if (Test-Path $log) { '--- app log ---'; Get-Content $log }
+          $alive = -not $proc.HasExited
+          Get-Process -Name 'Thrift Radar' -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $ok) { throw 'Installed app did not create its database' }
+          if (-not $alive) { throw 'Installed app exited unexpectedly' }
+          if (Select-String -Path $log -Pattern 'Startup failed' -Quiet) { throw 'App reported a startup failure' }
+          'Installed app started and created its database.'
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v5
+        with:
+          name: Thrift-Radar-Windows-Installer
+          path: ${{ env.INSTALLER_PATH }}
+          if-no-files-found: error
+          retention-days: 90
