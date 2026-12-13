@@ -11,13 +11,14 @@ Everything stays on your PC in a local SQLite database. There is no account, ser
 ## Contents
 
 1. [What V1 does](#what-v1-does)
-2. [Windows setup, step by step](#windows-setup-step-by-step)
-3. [First-run checklist (please test these on Windows)](#first-run-checklist-please-test-these-on-windows)
-4. [Building the installer](#building-the-installer)
-5. [Where your data lives](#where-your-data-lives)
-6. [Troubleshooting](#troubleshooting)
-7. [Development](#development)
-8. [What is not in V1](#what-is-not-in-v1)
+2. [Download the installer (no setup needed)](#download-the-installer-no-setup-needed)
+3. [Windows setup for development, step by step](#windows-setup-for-development-step-by-step)
+4. [First-run checklist (please test these on Windows)](#first-run-checklist-please-test-these-on-windows)
+5. [Building the installer](#building-the-installer)
+6. [Where your data lives](#where-your-data-lives)
+7. [Troubleshooting](#troubleshooting)
+8. [Development](#development)
+9. [What is not in V1](#what-is-not-in-v1)
 
 ---
 
@@ -38,9 +39,27 @@ Scores are **rule-based and explainable**. No LLM, no machine-learning model and
 
 ---
 
-## Windows setup, step by step
+## Download the installer (no setup needed)
 
-You need **Node.js 22 or newer** and **Git**. You do **not** need Visual Studio, Python or "build tools": the SQLite driver comes precompiled for Windows.
+You don't need Node.js, Git, Python or Visual Studio for this. GitHub builds the installer on a Windows machine every time this branch changes (workflow: [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml)).
+
+1. Open the repository on GitHub and click the **Actions** tab (top of the page, next to *Pull requests*).
+2. In the left sidebar, click **Build Windows installer**.
+3. Click the newest run with a **green check mark** (its title is the latest commit message).
+4. Scroll down to the **Artifacts** section at the bottom of the run page and click **Thrift-Radar-Windows-Installer**. A `.zip` file downloads. You must be signed in to GitHub.
+5. Open the `.zip` (right-click → *Extract All…*) and double-click **`Thrift Radar Setup 0.1.0.exe`**.
+6. Windows SmartScreen will say *"Windows protected your PC"* because the installer isn't code-signed. Click **More info → Run anyway**.
+7. Follow the installer. Afterwards, start **Thrift Radar** from the Start Menu or the Desktop shortcut.
+
+To build a fresh installer without changing the code: **Actions → Build Windows installer → Run workflow** (button on the right) **→ Run workflow**. After about 5–10 minutes the new run turns green, and the artifact appears at the bottom of it. Artifacts are kept for 90 days.
+
+Each run also tests the installer before uploading it: it installs the app silently on GitHub's Windows machine, starts it, and checks that it opens its database.
+
+---
+
+## Windows setup for development, step by step
+
+You only need this section if you want to change the code or run it from source. You need **Node.js 22 or newer** and **Git**. You do **not** need Visual Studio, Python or "build tools": the SQLite driver comes precompiled for Windows.
 
 ### 1. Install Node.js (LTS)
 
